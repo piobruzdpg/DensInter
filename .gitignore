@@ -1,0 +1,19 @@
+# Python compilation
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Mac OS system files
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+
+# User data (optional - jeśli nie chcesz wysyłać swoich testowych plików)
+*.json
+*.xlsx
