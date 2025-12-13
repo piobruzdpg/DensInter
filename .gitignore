@@ -15,5 +15,4 @@ env/
 .idea/
 
 # User data (optional - jeśli nie chcesz wysyłać swoich testowych plików)
-*.json
 *.xlsx
