@@ -1,12 +1,12 @@
 # gui.py
 import customtkinter as ctk
 import tkinter.messagebox as msg
-from utils import parse_float
-from logic_math import DensityModel
-from plotting import ResultVisualizer
+from .utils import parse_float
+from .logic_math import DensityModel
+from .plotting import ResultVisualizer
 from tkinter import filedialog
-from logic_data import ProjectHandler
-from logic_export import ExcelExporter
+from .logic_data import ProjectHandler
+from .logic_export import ExcelExporter
 
 # --- ZAKŁADKA 1: KALIBRACJA (Zmodyfikowana, aby używać modelu rodzica) ---
 # W pliku gui.py

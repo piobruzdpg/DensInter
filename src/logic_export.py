@@ -2,7 +2,7 @@
 
 import openpyxl
 from openpyxl.styles import Font, PatternFill
-from utils import parse_float
+from .utils import parse_float
 
 class ExcelExporter:
     @staticmethod
