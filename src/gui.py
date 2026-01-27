@@ -8,8 +8,7 @@ from tkinter import filedialog
 from .logic_data import ProjectHandler
 from .logic_export import ExcelExporter
 
-# --- ZAKŁADKA 1: KALIBRACJA (Zmodyfikowana, aby używać modelu rodzica) ---
-# W pliku gui.py
+# --- ZAKŁADKA 1: KALIBRACJA ---
 
 class CalibrationTab(ctk.CTkFrame):
     def __init__(self, master, main_app_ref):
@@ -18,9 +17,9 @@ class CalibrationTab(ctk.CTkFrame):
         
         # Konfiguracja siatki
         self.grid_columnconfigure(0, weight=1) 
-        self.grid_rowconfigure(3, weight=1) # Zmieniono z 2 na 3 (bo tabela spadła niżej)
+        self.grid_rowconfigure(3, weight=1)
         
-        # --- Sekcja 0: Nazwy Substancji (NOWE) ---
+        # --- Sekcja 0: Nazwy Substancji ---
         self.names_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.names_frame.grid(row=0, column=0, padx=5, pady=(5,0), sticky="ew")
         
@@ -32,7 +31,7 @@ class CalibrationTab(ctk.CTkFrame):
         self.entry_name_b = ctk.CTkEntry(self.names_frame, width=150, placeholder_text="np. Sacharoza")
         self.entry_name_b.pack(side="left", padx=5)
 
-        # --- Sekcja 1: Parametry (Przesunięte na row=1) ---
+        # --- Sekcja 1: Parametry ---
         self.params_frame = ctk.CTkFrame(self)
         self.params_frame.grid(row=1, column=0, padx=5, pady=5, sticky="ew")
         
@@ -51,7 +50,7 @@ class CalibrationTab(ctk.CTkFrame):
         self.entry_mol_b.insert(0, "0.0")
         self.entry_mol_b.grid(row=0, column=5, padx=5)
 
-        # --- Sekcja 2: Nagłówki (Przesunięte na row=2) ---
+        # --- Sekcja 2: Nagłówki ---
         self.headers_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.headers_frame.grid(row=2, column=0, padx=5, pady=(10, 0), sticky="ew")
         
@@ -61,7 +60,7 @@ class CalibrationTab(ctk.CTkFrame):
             lbl.grid(row=0, column=idx, padx=2, sticky="ew")
             self.headers_frame.grid_columnconfigure(idx, weight=1)
 
-        # --- Sekcja 3: Scroll (Przesunięte na row=3) ---
+        # --- Sekcja 3: Scroll ---
         self.scroll_frame = ctk.CTkScrollableFrame(self, label_text="Dane Eksperymentalne")
         self.scroll_frame.grid(row=3, column=0, padx=5, pady=5, sticky="nsew")
         
@@ -69,7 +68,7 @@ class CalibrationTab(ctk.CTkFrame):
         for _ in range(9):
             self.add_row()
 
-        # --- Sekcja 4: Przyciski (Przesunięte na row=4) ---
+        # --- Sekcja 4: Przyciski ---
         self.controls_frame = ctk.CTkFrame(self)
         self.controls_frame.grid(row=4, column=0, padx=5, pady=5, sticky="ew")
         
@@ -98,7 +97,6 @@ class CalibrationTab(ctk.CTkFrame):
         for widget in last_row: widget.destroy()
 
     def on_calculate(self):
-        # Ta metoda pozostaje bez zmian logicznych, ale dla kompletności:
         m_w, m_a, m_b, dens = [], [], [], []
         try:
             for row in self.data_rows:
@@ -118,7 +116,6 @@ class CalibrationTab(ctk.CTkFrame):
                 self.app.calibration_data = (m_w, m_a, m_b, dens)
                 self.app.plotter.plot_combined(self.app.model, self.app.calibration_data, None)
                 
-                # Ulepszony komunikat
                 msg_type = "info"
                 if "UPROSZCZONY" in message:
                     msg_type = "warning"
@@ -135,40 +132,30 @@ class CalibrationTab(ctk.CTkFrame):
             msg.showerror("Błąd danych", str(ve))
 
     def get_gui_data(self):
-        """Zbiera dane z GUI do zapisu."""
         rows_data = []
         for row in self.data_rows:
             r_vals = [e.get() for e in row]
             rows_data.append(r_vals)
             
         params = {
-            "name_a": self.entry_name_a.get(), # NOWE
-            "name_b": self.entry_name_b.get(), # NOWE
+            "name_a": self.entry_name_a.get(),
+            "name_b": self.entry_name_b.get(),
             "temp": self.entry_temp.get(),
             "mol_a": self.entry_mol_a.get(),
             "mol_b": self.entry_mol_b.get()
         }
-
-        model_type_str = "Nie wyznaczono"
-        if hasattr(self.app, 'model') and self.app.model.is_fitted:
-             model_type_str = getattr(self.app.model, 'model_type', "Nieznany")
-
         return {"params": params, "rows": rows_data}
 
     def set_gui_data(self, data):
-        """Wypełnia GUI danymi z pliku."""
         params = data.get("params", {})
         
-        # Wypełnianie nazw
         self.entry_name_a.delete(0, "end"); self.entry_name_a.insert(0, params.get("name_a", ""))
         self.entry_name_b.delete(0, "end"); self.entry_name_b.insert(0, params.get("name_b", ""))
         
-        # Wypełnianie parametrów liczbowych
         self.entry_temp.delete(0, "end"); self.entry_temp.insert(0, params.get("temp", "25.0"))
         self.entry_mol_a.delete(0, "end"); self.entry_mol_a.insert(0, params.get("mol_a", "0.0"))
         self.entry_mol_b.delete(0, "end"); self.entry_mol_b.insert(0, params.get("mol_b", "0.0"))
         
-        # Wypełnianie tabeli
         for row in self.data_rows:
             for widget in row: widget.destroy()
         self.data_rows = []
@@ -180,8 +167,7 @@ class CalibrationTab(ctk.CTkFrame):
             for i, val in enumerate(r_vals):
                 if i < 4: current_widgets[i].insert(0, str(val))
 
-# --- ZAKŁADKA 2: PREDYKCJA (NOWA) ---
-# gui.py (fragment - podmień całą klasę PredictionTab)
+# --- ZAKŁADKA 2: PREDYKCJA ---
 
 class PredictionTab(ctk.CTkFrame):
     def __init__(self, master, main_app_ref):
@@ -231,9 +217,7 @@ class PredictionTab(ctk.CTkFrame):
             widgets.append(e)
             
         # 1 pole wynikowe (Wyjście)
-        # POPRAWKA: Usunięto 'fg_color="transparent"'.
         res_entry = ctk.CTkEntry(self.scroll_frame, placeholder_text="-")
-        # Ustawiamy tylko stan zablokowany i szary kolor tekstu
         res_entry.configure(state="disabled", text_color="silver") 
         res_entry.grid(row=row_idx, column=3, padx=2, pady=2, sticky="ew")
         widgets.append(res_entry)
@@ -273,17 +257,12 @@ class PredictionTab(ctk.CTkFrame):
             # Obliczenie
             rho, error, is_extrap = self.app.model.predict_with_error(v_mw, v_ma, v_mb)
             
-            # Formatowanie wyniku            
-            if is_extrap:
-                res_text += " (E!)"
-                entry_res.configure(text_color="orange") 
-            else:
-                entry_res.configure(text_color="#4CAF50") # Zielony
-
-            is_ternary_point = (v_ma > 0 and v_mb > 0)
-            is_simple_model = (not self.app.model.use_interaction)
+            # --- POPRAWKA: Najpierw tworzymy zmienną res_text, potem dopisujemy ---
             res_text = f"{rho:.5f} ±{error:.4f}"
             
+            is_ternary_point = (v_ma > 0 and v_mb > 0)
+            is_simple_model = (not self.app.model.use_interaction)
+
             # Logika kolorów i ostrzeżeń
             if is_extrap:
                 res_text += " (E!)"
@@ -291,7 +270,7 @@ class PredictionTab(ctk.CTkFrame):
             elif is_simple_model and is_ternary_point:
                 # Ostrzeżenie o addytywności
                 res_text += " (Add!)"
-                entry_res.configure(text_color="#orange") # Złoty kolor ostrzegawczy (lżejszy niż orange)
+                entry_res.configure(text_color="#FFA500") # Poprawiony hex dla pomarańczowego
             else:
                 entry_res.configure(text_color="#4CAF50") # Zielony
 
@@ -308,8 +287,6 @@ class PredictionTab(ctk.CTkFrame):
     def get_gui_data(self):
         rows_data = []
         for row in self.pred_rows:
-            # Pobieramy TERAZ WSZYSTKIE 4 KOLUMNY
-            # row[0-2] to wejście, row[3] to wynik
             vals = [row[0].get(), row[1].get(), row[2].get(), row[3].get()]
             rows_data.append(vals)
         return {"rows": rows_data}
@@ -326,8 +303,6 @@ class PredictionTab(ctk.CTkFrame):
             for i, val in enumerate(r_vals):
                 if i < 3: 
                     current_widgets[i].insert(0, str(val))
-    
-
 
 # --- GŁÓWNA APLIKACJA ---
 class MainApp(ctk.CTk):
@@ -338,14 +313,14 @@ class MainApp(ctk.CTk):
 
         # Centralne magazyny danych i logiki
         self.model = DensityModel()
-        self.calibration_data = None # Tu przechowamy surowe dane (mw, ma, mb, rho)
+        self.calibration_data = None 
 
         # Layout
         self.grid_columnconfigure(0, weight=1, minsize=420)
         self.grid_columnconfigure(1, weight=2)
         self.grid_rowconfigure(0, weight=1)
 
-        # Prawy Panel (Wizualizacja) - Tworzymy go najpierw, bo potrzebny jest plotter
+        # Prawy Panel (Wizualizacja)
         self.vis_frame = ctk.CTkFrame(self, corner_radius=10)
         self.vis_frame.grid(row=0, column=1, padx=(0, 10), pady=10, sticky="nsew")
         self.plotter = ResultVisualizer(self.vis_frame)
@@ -356,26 +331,15 @@ class MainApp(ctk.CTk):
         
         self.tab_calib_frame = self.tab_view.add("1. Kalibracja")
         self.tab_pred_frame = self.tab_view.add("2. Obliczanie")
-        #self.tab_approx_frame = self.tab_view.add("3. Uproszczona")
 
-        # Wypełnianie zakładek (Przekazujemy 'self' jako referencję do app)
+        # Wypełnianie zakładek
         self.calib_ui = CalibrationTab(self.tab_calib_frame, self)
         self.calib_ui.pack(expand=True, fill="both")
         
         self.pred_ui = PredictionTab(self.tab_pred_frame, self)
         self.pred_ui.pack(expand=True, fill="both")
 
-        # --- PANEL PLIKÓW (Nowy element) ---
-        # Dodajemy go w lewej kolumnie, pod zakładkami
-        self.file_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.file_frame.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
-        
-        self.btn_save = ctk.CTkButton(self.file_frame, text="Zapisz Projekt", command=self.save_project_action, fg_color="#555555")
-        self.btn_save.pack(side="left", fill="x", expand=True, padx=5)
-        
-        self.btn_load = ctk.CTkButton(self.file_frame, text="Wczytaj Projekt", command=self.load_project_action, fg_color="#555555")
-        self.btn_load.pack(side="right", fill="x", expand=True, padx=5)
-
+        # --- PANEL PLIKÓW ---
         self.file_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.file_frame.grid(row=1, column=0, padx=10, pady=10, sticky="ew")
         
@@ -387,16 +351,14 @@ class MainApp(ctk.CTk):
         self.btn_load = ctk.CTkButton(self.file_frame, text="Wczytaj", command=self.load_project_action, fg_color="#555555", width=80)
         self.btn_load.pack(side="left", padx=2)
 
-        # NOWY Przycisk EXCEL (zielony odcień)
+        # Przycisk EXCEL
         self.btn_export = ctk.CTkButton(self.file_frame, text="XLSX", command=self.export_excel_action, fg_color="#2E7D32", width=60)
         self.btn_export.pack(side="right", padx=2)
 
     def export_excel_action(self):
-        # 1. Pobieramy dane (podobnie jak przy zapisie)
         calib_data = self.calib_ui.get_gui_data()
         pred_data = self.pred_ui.get_gui_data()
         
-        # 2. Okno dialogowe zapisu
         filepath = filedialog.asksaveasfilename(
             defaultextension=".xlsx",
             filetypes=[("Pliki Excel", "*.xlsx")]
@@ -404,7 +366,6 @@ class MainApp(ctk.CTk):
         
         if not filepath: return
         
-        # 3. Wywołanie logiki eksportu
         success, msg_txt = ExcelExporter.export_data(filepath, calib_data, pred_data)
         
         if success:
@@ -413,7 +374,6 @@ class MainApp(ctk.CTk):
             msg.showerror("Błąd Eksportu", msg_txt)
 
     def save_project_action(self):
-        # 1. Pobieramy dane z zakładek
         calib_data = self.calib_ui.get_gui_data()
         pred_data = self.pred_ui.get_gui_data()
         
@@ -422,15 +382,13 @@ class MainApp(ctk.CTk):
             "prediction": pred_data
         }
         
-        # 2. Okno dialogowe zapisu
         filepath = filedialog.asksaveasfilename(
             defaultextension=".json",
             filetypes=[("Pliki projektu JSON", "*.json")]
         )
         
-        if not filepath: return # Anulowano
+        if not filepath: return
         
-        # 3. Zapis
         success, msg_txt = ProjectHandler.save_project(filepath, full_project_data)
         if success:
             msg.showinfo("Zapis", msg_txt)
@@ -438,13 +396,11 @@ class MainApp(ctk.CTk):
             msg.showerror("Błąd", msg_txt)
 
     def load_project_action(self):
-        # 1. Okno dialogowe otwarcia
         filepath = filedialog.askopenfilename(
             filetypes=[("Pliki projektu JSON", "*.json")]
         )
         if not filepath: return
         
-        # 2. Odczyt
         success, result = ProjectHandler.load_project(filepath)
         if not success:
             msg.showerror("Błąd", result)
@@ -452,7 +408,6 @@ class MainApp(ctk.CTk):
             
         data = result
         
-        # 3. Rozpakowanie danych do GUI
         try:
             if "calibration" in data:
                 self.calib_ui.set_gui_data(data["calibration"])
@@ -460,16 +415,11 @@ class MainApp(ctk.CTk):
             if "prediction" in data:
                 self.pred_ui.set_gui_data(data["prediction"])
                 
-            # --- TU BYŁ BŁĄD, PONIŻEJ POPRAWKA ---
-            self.model = DensityModel() # Reset modelu matematycznego
+            self.model = DensityModel()
             
-            # Zamiast tworzyć nowy wykres, czyścimy obecny:
             self.plotter.ax.clear()
-            # Opcjonalnie ustawiamy tytuł informacyjny
             self.plotter.ax.set_title("Projekt wczytany. Kliknij OBLICZ MODEL.", fontsize=10)
-            # Ważne: odświeżamy widok
             self.plotter.canvas.draw()
-            # -------------------------------------
             
             msg.showinfo("Wczytano", "Projekt wczytany pomyślnie.\nKliknij 'OBLICZ MODEL' w pierwszej zakładce, aby odświeżyć wykres.")
             
